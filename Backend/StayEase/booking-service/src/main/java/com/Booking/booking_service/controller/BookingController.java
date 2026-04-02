@@ -1,5 +1,6 @@
 package com.Booking.booking_service.controller;
 
+import com.Booking.booking_service.dto.BookingRequestDto;
 import com.Booking.booking_service.entity.Booking;
 import com.Booking.booking_service.entity.BookingStatus;
 import com.Booking.booking_service.exception.UnauthorizedUserException;
@@ -22,9 +23,10 @@ public class BookingController {
 
     private final BookingService bookingService;
 
-     // /bookings/tenant/request?propertyId=abc123
+
+    // post /bookings/tenant/request
     @PostMapping("/tenant/request")
-    public ResponseEntity<Booking> requestBooking(@RequestParam String propertyId,
+    public ResponseEntity<Booking> requestBooking(@RequestBody BookingRequestDto dto,
                                             HttpServletRequest request) {
         String role          = request.getHeader("X-User-Role");
         String userIdHeader  = request.getHeader("X-User-Id");
@@ -38,10 +40,10 @@ public class BookingController {
 
         try {
             Long tenantId = Long.parseLong(userIdHeader);
-            Booking booking1 = bookingService.requestBooking(propertyId, tenantId, username);
-            return new ResponseEntity<>(booking1,HttpStatus.CREATED);
+            Booking booking1 = bookingService.requestBooking(dto, tenantId, username);
+            return new ResponseEntity<>(booking1, HttpStatus.CREATED);
         } catch (NumberFormatException e) {
-            throw new  UserIDHeaderMissingException("Invalid user ID format."+e);
+            throw new UserIDHeaderMissingException("Invalid user ID format." + e);
         } catch (IllegalStateException e) {
             throw new RuntimeException(e.getMessage());
         }
@@ -168,14 +170,7 @@ public class BookingController {
         }
     }
 
-    /**
-       /bookings/owner/approve/{bookingId}
 
-     * owner approve pending booking
-     *  decrements property availableRooms via Feign
-     *  Auto-cancels remaining pending requests if property becomes full
-     *   Returns tenant contact info in response
-     */
     @PutMapping("/owner/approve/{bookingId}")
     public ResponseEntity<?> approveBooking(@PathVariable Long bookingId,
                                             HttpServletRequest request) {
@@ -207,11 +202,7 @@ public class BookingController {
         }
     }
 
-    /**
-     /bookings/owner/reject/{bookingId}
-     * Owner rejects a pending booking.
-     * The tenant active request slot is freed
-     */
+
     @PutMapping("/owner/reject/{bookingId}")
     public ResponseEntity<?> rejectBooking(@PathVariable Long bookingId,
                                            HttpServletRequest request) {
@@ -240,11 +231,8 @@ public class BookingController {
         }
     }
 
-    /**
-     * GET /bookings/owner/contact/{bookingId}
-     *
-     * Returns tenant contact (tenantUsername) for an APPROVED booking.
-     */
+
+
     @GetMapping("/owner/contact/{bookingId}")
     public ResponseEntity<?> ownerContactDetails(@PathVariable Long bookingId,
                                                  HttpServletRequest request) {
@@ -277,9 +265,7 @@ public class BookingController {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════
-    //  RESPONSE HELPERS (keep controller thin)
-    // ═══════════════════════════════════════════════════════════════════
+
 
     private ResponseEntity<Map<String, String>> forbidden(String msg) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", msg));

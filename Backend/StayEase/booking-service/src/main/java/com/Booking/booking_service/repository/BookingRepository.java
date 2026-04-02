@@ -21,7 +21,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
  //allow 5 request only you want to send more cancel some
     long countByTenantIdAndStatusIn(Long tenantId, List<BookingStatus> statuses);
 
-  //   Count active requests already placed on a property — enforces per-property cap
+  //   count active requests already placed on a property — enforces per-property cap
     long countByPropertyIdAndStatusIn(String propertyId, List<BookingStatus> statuses);
 
     //prevent for duplicate request for same user

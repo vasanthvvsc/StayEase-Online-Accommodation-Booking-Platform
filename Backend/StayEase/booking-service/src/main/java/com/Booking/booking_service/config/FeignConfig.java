@@ -13,7 +13,7 @@ public class FeignConfig {
     @Bean
     public RequestInterceptor requestInterceptor() {
         return template -> {
-            // Always mark as internal so property service skips role checks
+            // always mark as internal so property service skips role checks
             template.header("X-Internal-Service", "booking-service");
 
             // forward JWT headers in case property service ever needs them

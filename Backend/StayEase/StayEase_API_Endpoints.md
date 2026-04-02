@@ -181,3 +181,24 @@ These are called by booking-service internally:
 - PUT /properties/internal/update-rooms/{id}?delta=-1 - Update room count
 
 **Note:** These endpoints require header `X-Internal-Service: booking-service`
+
+
+// After calling GET /properties/tenant/search?city=Mumbai&propertyType=PG
+// Fire-and-forget log (don't await, don't block UI)
+fetch("http://localhost:8080/ai/search-history", {
+method: "POST",
+headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+body: JSON.stringify({ city: "Mumbai", propertyType: "PG", maxRent: 8000 })
+});
+
+// On tenant home page — show recommendations widget
+const getRecommendations = async () => {
+const res = await fetch("http://localhost:8080/ai/recommend", {
+headers: { "Authorization": `Bearer ${token}` }
+});
+const data = await res.json();
+return data.result;
+// "Based on your searches for PGs in Mumbai under ₹8000:
+//  1. Sunshine PG — affordable PG in Andheri, matches your budget
+//  2. Metro Hostel — close to your preferred area with AC & WiFi"
+};

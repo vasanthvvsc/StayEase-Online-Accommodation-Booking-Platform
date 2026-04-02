@@ -14,4 +14,10 @@ public class PropertyDTO {
     private Integer totalRooms;
     private Double  rentPerMonth;
     private Integer requestLimit;   // computed limit sent by property service
-}
+    private String  imageUrl;
+    private String  address;
+    private String  city;
+    private String  state;
+    private String  checkInTime;
+    private String  checkOutTime;
+}

@@ -11,9 +11,9 @@ public class PropertyLimitConfig {
 
     private int hostel = 50;
     private int pg = 30;
-    private int apartment = 5;
+    private int apartment = 10;
     private int villa = 3;
-    private int defaultLimit = 10;
+    private int defaultLimit = 20;
 
     public int getLimitForType(String propertyType) {
         if (propertyType == null) return defaultLimit;

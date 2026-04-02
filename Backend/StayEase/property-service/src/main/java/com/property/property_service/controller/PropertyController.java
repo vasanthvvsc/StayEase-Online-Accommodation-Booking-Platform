@@ -1,5 +1,8 @@
 package com.property.property_service.controller;
 
+import com.property.property_service.dto.OwnerMyPropertyDto;
+import com.property.property_service.dto.PropertyCardShowDto;
+import com.property.property_service.dto.UpdatePropertyRequest;
 import com.property.property_service.entity.Property;
 import com.property.property_service.exception.InValidIdException;
 import com.property.property_service.exception.ResourceNotFoundException;
@@ -23,7 +26,7 @@ public class PropertyController {
 
     private final PropertyService propertyService;
 
-    //user controllers
+    // user controllers
 
     // /properties/tenant/browse
     @GetMapping("/tenant/browse")
@@ -81,79 +84,80 @@ public class PropertyController {
         String userIdHeader = request.getHeader("X-User-Id");
         String username = request.getHeader("X-Username");
 
-
         if (role == null || !(role.equalsIgnoreCase("OWNER"))) {
-            throw new UnauthorizedAccessException("Only owners or admins can add properties. Your role: " + (role == null ? "GUEST" : role));
+            throw new UnauthorizedAccessException("Only owners can add properties. Your role: " + (role == null ? "GUEST" : role));
         }
 
         Long ownerId = null;
         try {
             if (userIdHeader != null) ownerId = Long.parseLong(userIdHeader);
-        } catch (NumberFormatException ignored) {
+        } catch (NumberFormatException ignored) {}
 
-        }
         Property saved = propertyService.saveProperty(property, ownerId, username);
-        return new ResponseEntity<>(saved,HttpStatus.CREATED);
+        return new ResponseEntity<>(saved, HttpStatus.CREATED);
     }
 
-    //  /properties/owner/my
-    // owners can view their own all properties
+
     @GetMapping("/owner/my")
-    public ResponseEntity<List<Property>> myProperties(HttpServletRequest request) {
+    public ResponseEntity<List<OwnerMyPropertyDto>> myProperties(HttpServletRequest request) {
+
         String role = request.getHeader("X-User-Role");
         String userIdHeader = request.getHeader("X-User-Id");
 
-        //  auth Check
         if (role == null || !role.equalsIgnoreCase("OWNER")) {
-            throw new UnauthorizedAccessException("Access denied. Only registered owners can view property listings.");
+            throw new UnauthorizedAccessException(
+                    "Access denied. Only registered owners can view property listings.");
         }
 
-        //  identity check
         if (userIdHeader == null) {
             throw new UserNotFoundException("User identification header is missing.");
         }
 
         Long ownerId;
+
         try {
             ownerId = Long.parseLong(userIdHeader);
         } catch (NumberFormatException e) {
             throw new InValidIdException("The provided User ID format is invalid.");
         }
 
-        List<Property> properties = propertyService.findByOwnerId(ownerId);
+        List<OwnerMyPropertyDto> properties = propertyService.findByOwnerId(ownerId);
 
-        if (properties == null || properties.isEmpty()) {
-            throw new ResourceNotFoundException("No properties found for this account. Please list a property before attempting to view your collection.");
+        if (properties.isEmpty()) {
+            throw new ResourceNotFoundException(
+                    "No properties found for this account.");
         }
 
         return ResponseEntity.ok(properties);
     }
-
-    // /properties/owner/update/{id}
-    // owners can update their properties
+//  /properties/owner/update/{id}
     @PutMapping("/owner/update/{id}")
-    public ResponseEntity<Property> updateProperty(@PathVariable String id,
-                                            @RequestBody Property property,
-                                            HttpServletRequest request){
-        String role = request.getHeader("X-User-Role");
-        String userIdHeader = request.getHeader("X-User-Id");
-        
+    public ResponseEntity<Property> updateProperty(
+            @PathVariable String id,
+            @RequestBody UpdatePropertyRequest request,
+            HttpServletRequest httpRequest) {
+
+        String role = httpRequest.getHeader("X-User-Role");
+        String userIdHeader = httpRequest.getHeader("X-User-Id");
+
         if (role == null || !role.equalsIgnoreCase("OWNER")) {
             throw new UnauthorizedAccessException("Only owners can update properties");
         }
-        
+
         if (userIdHeader == null) {
             throw new InValidIdException("Missing user id");
         }
-        
+
         Long ownerId;
+
         try {
             ownerId = Long.parseLong(userIdHeader);
         } catch (NumberFormatException e) {
             throw new InValidIdException("Invalid user id");
         }
-        
-        Property updated = propertyService.updateProperty(id, property, ownerId);
+
+        Property updated = propertyService.updateProperty(id, request, ownerId);
+
         return ResponseEntity.ok(updated);
     }
 
@@ -182,19 +186,28 @@ public class PropertyController {
         propertyService.deleteProperty(id, ownerId);
         return ResponseEntity.ok("Property deleted successfully");
     }
+    //public
+    // used by PropertyDetail.tsx and bookingPage.tsx
 
-    // browse all properties without authentication
-    @GetMapping("/all")
-    public List<Property> getAll() {
-        return propertyService.findAll();
+    @GetMapping("/details/{id}")
+    public ResponseEntity<Property> getPropertyDetailsPublic(@PathVariable String id) {
+        Property property = propertyService.findById(id);
+        return ResponseEntity.ok(property);
     }
 
-    // internal call for booking service (Feign)
+    @GetMapping("/browseAll")
+    public List<PropertyCardShowDto> getAllProperties() {
+        return propertyService.getAllProperties();
+    }
+
+
+
+    // internal call for booking service feign
     @PutMapping("/internal/reduce-room/{id}")
     public ResponseEntity<String> reduceRoom(@PathVariable String id,
                                         HttpServletRequest request) {
 
-        // Check X-Internal-Service header (consistent with other internal endpoints)
+        // Check x-internal-service header (consistent with other internal endpoints)
         if (!"booking-service".equals(request.getHeader("X-Internal-Service"))) {
             throw new UnauthorizedAccessException("Unauthorized internal access");
         }
@@ -203,10 +216,7 @@ public class PropertyController {
         return ResponseEntity.ok("Room reduced successfully");
     }
 
-    /**
-      internal get — used by booking service through Feign.
-      guarded by X-Internal-Service header instead of a role header.
-     */
+    //internal use
     @GetMapping("/internal/{id}")
     public ResponseEntity<?> getPropertyInternal(@PathVariable String id,
                                                  HttpServletRequest request) {
@@ -216,10 +226,7 @@ public class PropertyController {
         return ResponseEntity.ok(propertyService.getPropertyInternal(id));
     }
 
-    /**
-     * inter PUT — booking service calls this to decrement/increment available rooms.
-     * delta = -1 for booking approval, +1 for cancellation rollback (future use).
-     */
+    //increase decrease
     @PutMapping("/internal/update-rooms/{id}")
     public ResponseEntity<?> updateRoomsInternal(@PathVariable String id,
                                                  @RequestParam int delta,

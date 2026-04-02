@@ -43,8 +43,8 @@ public class Booking {
     private String ownerName;
 
 
-    @NotBlank(message = "Room number is required")
-    @Size(max = 10, message = "Room number cannot exceed 10 characters")
+    // @NotBlank(message = "Room number is required")  // commented out — now optional
+    // @Size(max = 10, message = "Room number cannot exceed 10 characters")
     private String roomNumber;
 
 
@@ -67,4 +67,20 @@ public class Booking {
     private LocalDateTime createdAt = LocalDateTime.now();
 
     private LocalDateTime updatedAt = LocalDateTime.now();
+
+    //  new fields for enhanced booking details
+    private String checkInDate;      // e.g. "2026-04-15"
+    private String checkOutDate;     // e.g. "2026-05-15"
+    private String checkInTime;      // e.g. "2:00 PM"
+    private String checkOutTime;     // e.g. "11:00 AM"
+    private Integer numberOfRooms;
+    private Integer numberOfGuests;
+    private Double totalPrice;
+
+    // Property details cached for frontend display (populated at booking creation)
+    private String propertyImageUrl;
+    private String propertyAddress;
+    private String propertyCity;
+    private String propertyState;
+    private String propertyType;
 }

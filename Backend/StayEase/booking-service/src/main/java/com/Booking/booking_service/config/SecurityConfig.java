@@ -6,10 +6,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
-/**
- * Booking service is behind the API Gateway which handles JWT validation.
- * Role/identity checks are done in controllers via X-User-* headers.
- */
+
 @Configuration
 public class SecurityConfig {
 

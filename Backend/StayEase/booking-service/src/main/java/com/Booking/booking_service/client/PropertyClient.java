@@ -17,11 +17,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 )
 public interface PropertyClient {
 
-    /** Fetch full property details + requestLimit */
+    //property+request
     @GetMapping("/properties/internal/{id}")
     PropertyDTO getProperty(@PathVariable("id") String id);
 
-    /** delta = -1 (approve) or +1 (rollback) */
+   //room inc decrease
     @PutMapping("/properties/internal/update-rooms/{id}")
     void updateRooms(@PathVariable("id") String id, @RequestParam("delta") int delta);
     
